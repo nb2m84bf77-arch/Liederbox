@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liederbuch</title>
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --paper-dark: #eadfc2;
+    --ink: #3b2f24;
+    --ink-soft: #7a6652;
+    --accent: #8a3b2a;
+    --line: #c9b78f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 640px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 10px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .hidden { display: none !important; }
+
+  /* Menü */
+  header.title { text-align: center; margin-bottom: 18px; }
+  header.title h1 {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+  .rule {
+    margin: 10px auto 0;
+    width: 60%;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    height: 4px;
+  }
+  .sub { color: var(--ink-soft); font-style: italic; font-size: 0.95rem; margin-top: 8px; }
+
+  #menu { overflow-y: auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+    padding-bottom: 20px;
+  }
+  .tile {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: var(--paper-dark);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 12px;
+    min-height: 92px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 1px 2px 0 rgba(0,0,0,0.08);
+  }
+  .tile:hover, .tile:focus-visible { border-color: var(--accent); outline: none; }
+  .tile .nr { font-size: 0.8rem; color: var(--accent); letter-spacing: 0.1em; }
+  .tile .name { font-size: 1.05rem; margin-top: 6px; }
+
+  /* Lied */
+  #song { min-height: 0; flex: 1; display: flex; flex-direction: column; }
+  .song-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .back {
+    flex: none;
+    font: inherit;
+    font-size: 0.9rem;
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--accent);
+    padding: 3px 9px;
+    cursor: pointer;
+  }
+  .back:hover { background: var(--paper-dark); }
+  #song h2 {
+    margin: 0;
+    font-weight: normal;
+    font-size: 1.05rem;
+    color: var(--accent);
+    line-height: 1.25;
+  }
+  .lyrics {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #f9f3e3;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    white-space: pre-wrap;
+    font-size: 1.1rem;
+    line-height: 1.65;
+  }
+  .empty { color: var(--ink-soft); font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <section id="menu">
+    <header class="title">
+      <h1>Liederbuch</h1>
+      <hr class="rule">
+      <div class="sub">Bitte ein Lied auswählen</div>
+    </header>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="song" class="hidden">
+    <div class="song-head">
+      <button class="back" id="back">← Zurück</button>
+      <h2 id="song-title"></h2>
+    </div>
+    <div class="lyrics" id="lyrics" tabindex="0"></div>
+  </section>
+</div>
+
+
+<!--
+╔══════════════════════════════════════════════════════════════════╗
+║  LIEDER EINTRAGEN                                                ║
+║                                                                  ║
+║  Es gibt 55 Plätze. Jeder Platz hat zwei Felder:                 ║
+║    1) TITEL   -> Zeile "▼ TITEL ▼" durch den Titel ersetzen      ║
+║    2) TEXT    -> Text ZWISCHEN die Zeilen                        ║
+║                  "▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼" und             ║
+║                  "▲▲▲ TEXT BIS HIER ▲▲▲" einfügen                ║
+║                                                                  ║
+║  Die Zeilen mit <script ...> und </script> nicht löschen.        ║
+║  Die Reihenfolge im Code ist egal: die Lieder werden im          ║
+║  Menü automatisch alphabetisch nach Titel sortiert.              ║
+║  Plätze ohne Titel und ohne Text werden nicht angezeigt.         ║
+╚══════════════════════════════════════════════════════════════════╝
+-->
+
+<!-- ═══════════════════════ LIED 1 ═══════════════════════ -->
+<script type="text/plain" data-song="1" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="1" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 2 ═══════════════════════ -->
+<script type="text/plain" data-song="2" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="2" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 3 ═══════════════════════ -->
+<script type="text/plain" data-song="3" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="3" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 4 ═══════════════════════ -->
+<script type="text/plain" data-song="4" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="4" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 5 ═══════════════════════ -->
+<script type="text/plain" data-song="5" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="5" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 6 ═══════════════════════ -->
+<script type="text/plain" data-song="6" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="6" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 7 ═══════════════════════ -->
+<script type="text/plain" data-song="7" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="7" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 8 ═══════════════════════ -->
+<script type="text/plain" data-song="8" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="8" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 9 ═══════════════════════ -->
+<script type="text/plain" data-song="9" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="9" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 10 ═══════════════════════ -->
+<script type="text/plain" data-song="10" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="10" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 11 ═══════════════════════ -->
+<script type="text/plain" data-song="11" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="11" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 12 ═══════════════════════ -->
+<script type="text/plain" data-song="12" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="12" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 13 ═══════════════════════ -->
+<script type="text/plain" data-song="13" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="13" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 14 ═══════════════════════ -->
+<script type="text/plain" data-song="14" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="14" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 15 ═══════════════════════ -->
+<script type="text/plain" data-song="15" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="15" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 16 ═══════════════════════ -->
+<script type="text/plain" data-song="16" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="16" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 17 ═══════════════════════ -->
+<script type="text/plain" data-song="17" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="17" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 18 ═══════════════════════ -->
+<script type="text/plain" data-song="18" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="18" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 19 ═══════════════════════ -->
+<script type="text/plain" data-song="19" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="19" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 20 ═══════════════════════ -->
+<script type="text/plain" data-song="20" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="20" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 21 ═══════════════════════ -->
+<script type="text/plain" data-song="21" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="21" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 22 ═══════════════════════ -->
+<script type="text/plain" data-song="22" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="22" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 23 ═══════════════════════ -->
+<script type="text/plain" data-song="23" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="23" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 24 ═══════════════════════ -->
+<script type="text/plain" data-song="24" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="24" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 25 ═══════════════════════ -->
+<script type="text/plain" data-song="25" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="25" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 26 ═══════════════════════ -->
+<script type="text/plain" data-song="26" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="26" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 27 ═══════════════════════ -->
+<script type="text/plain" data-song="27" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="27" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 28 ═══════════════════════ -->
+<script type="text/plain" data-song="28" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="28" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 29 ═══════════════════════ -->
+<script type="text/plain" data-song="29" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="29" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 30 ═══════════════════════ -->
+<script type="text/plain" data-song="30" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="30" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 31 ═══════════════════════ -->
+<script type="text/plain" data-song="31" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="31" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 32 ═══════════════════════ -->
+<script type="text/plain" data-song="32" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="32" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 33 ═══════════════════════ -->
+<script type="text/plain" data-song="33" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="33" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 34 ═══════════════════════ -->
+<script type="text/plain" data-song="34" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="34" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 35 ═══════════════════════ -->
+<script type="text/plain" data-song="35" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="35" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 36 ═══════════════════════ -->
+<script type="text/plain" data-song="36" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="36" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 37 ═══════════════════════ -->
+<script type="text/plain" data-song="37" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="37" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 38 ═══════════════════════ -->
+<script type="text/plain" data-song="38" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="38" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 39 ═══════════════════════ -->
+<script type="text/plain" data-song="39" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="39" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 40 ═══════════════════════ -->
+<script type="text/plain" data-song="40" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="40" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 41 ═══════════════════════ -->
+<script type="text/plain" data-song="41" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="41" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 42 ═══════════════════════ -->
+<script type="text/plain" data-song="42" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="42" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 43 ═══════════════════════ -->
+<script type="text/plain" data-song="43" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="43" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 44 ═══════════════════════ -->
+<script type="text/plain" data-song="44" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="44" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 45 ═══════════════════════ -->
+<script type="text/plain" data-song="45" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="45" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 46 ═══════════════════════ -->
+<script type="text/plain" data-song="46" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="46" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 47 ═══════════════════════ -->
+<script type="text/plain" data-song="47" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="47" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 48 ═══════════════════════ -->
+<script type="text/plain" data-song="48" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="48" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 49 ═══════════════════════ -->
+<script type="text/plain" data-song="49" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="49" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 50 ═══════════════════════ -->
+<script type="text/plain" data-song="50" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="50" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 51 ═══════════════════════ -->
+<script type="text/plain" data-song="51" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="51" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 52 ═══════════════════════ -->
+<script type="text/plain" data-song="52" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="52" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 53 ═══════════════════════ -->
+<script type="text/plain" data-song="53" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="53" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 54 ═══════════════════════ -->
+<script type="text/plain" data-song="54" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="54" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+<!-- ═══════════════════════ LIED 55 ═══════════════════════ -->
+<script type="text/plain" data-song="55" data-field="title">
+▼ TITEL ▼
+</script>
+<script type="text/plain" data-song="55" data-field="lyrics">
+▼▼▼ TEXT AB HIER EINFÜGEN ▼▼▼
+
+▲▲▲ TEXT BIS HIER ▲▲▲
+</script>
+
+
+<!-- ═══════════ AB HIER NICHTS MEHR ÄNDERN (Programmlogik) ═══════════ -->
+<script>
+// Markierungszeilen (beginnen mit ▼ oder ▲) entfernen
+function clean(raw) {
+  return raw.split("\n")
+    .filter(line => !/^\s*[▼▲]/.test(line))
+    .join("\n").trim();
+}
+
+// Daten einsammeln
+const byId = {};
+document.querySelectorAll('script[data-song]').forEach(el => {
+  const id = el.dataset.song;
+  byId[id] = byId[id] || { id, title: "", lyrics: "" };
+  byId[id][el.dataset.field] = clean(el.textContent);
+});
+
+// Leere Plätze ausblenden, Rest alphabetisch nach Titel sortieren
+const sortKey = t => t.toLowerCase().replace(/^[^a-zäöüß0-9]+/i, "");
+const songs = Object.values(byId)
+  .filter(s => s.title || s.lyrics)
+  .map(s => ({ ...s, title: s.title || "Ohne Titel" }))
+  .sort((a, b) => sortKey(a.title).localeCompare(sortKey(b.title), "de", { sensitivity: "base" }));
+
+const menu = document.getElementById("menu");
+const song = document.getElementById("song");
+const grid = document.getElementById("grid");
+const titleEl = document.getElementById("song-title");
+const lyricsEl = document.getElementById("lyrics");
+
+songs.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "tile";
+  b.innerHTML = `<span class="nr">${i + 1}</span><span class="name"></span>`;
+  b.querySelector(".name").textContent = s.title;
+  b.addEventListener("click", () => { location.hash = "#" + s.id; });
+  grid.appendChild(b);
+});
+
+function render() {
+  const s = byId[location.hash.slice(1)];
+  if (s && (s.title || s.lyrics)) {
+    titleEl.textContent = s.title || "Ohne Titel";
+    if (s.lyrics) {
+      lyricsEl.classList.remove("empty");
+      lyricsEl.textContent = s.lyrics;
+    } else {
+      lyricsEl.classList.add("empty");
+      lyricsEl.textContent = "Text noch nicht eingefügt.";
+    }
+    lyricsEl.scrollTop = 0;
+    menu.classList.add("hidden");
+    song.classList.remove("hidden");
+  } else {
+    song.classList.add("hidden");
+    menu.classList.remove("hidden");
+  }
+}
+
+document.getElementById("back").addEventListener("click", () => { location.hash = ""; });
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
